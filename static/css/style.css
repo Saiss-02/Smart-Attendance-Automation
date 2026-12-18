@@ -1,0 +1,28 @@
+body{
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.login-bg{
+    background:linear-gradient(135deg,#0f172a,#2563eb);
+    min-height:100vh;
+}
+
+.card{
+    border-radius:20px;
+}
+
+.form-control{
+    height:50px;
+}
+
+.btn{
+    height:50px;
+    font-size:18px;
+    border-radius:10px;
+}
+
+h3{
+    color:#2563eb;
+}

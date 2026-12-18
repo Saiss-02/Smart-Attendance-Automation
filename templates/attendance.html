@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Camera</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f5f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .camera-container {
+            width: 800px;
+            max-width: 95%;
+            margin: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 8px;
+            background: black;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        button {
+            padding: 12px 25px;
+            margin: 15px 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #startButton {
+            background: #0d6efd;
+            color: white;
+        }
+
+        #stopButton {
+            background: #dc3545;
+            color: white;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #studentResult {
+            margin: 20px auto;
+            padding: 20px;
+            max-width: 500px;
+            background: #d1e7dd;
+            color: #0f5132;
+            border-radius: 10px;
+            font-size: 20px;
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <h1>Attendance Camera</h1>
+
+
+    <div class="camera-container">
+
+        <video id="video"
+               autoplay
+               playsinline>
+        </video>
+
+        <canvas id="canvas"></canvas>
+
+
+        <div>
+
+            <button id="startButton">
+                Start Camera
+            </button>
+
+            <button id="stopButton">
+                Stop Camera
+            </button>
+
+        </div>
+
+
+        <div id="status">
+            Camera stopped.
+        </div>
+
+
+        <div id="studentResult">
+
+        </div>
+
+    </div>
+
+
+<script>
+
+    const video =
+        document.getElementById("video");
+
+    const canvas =
+        document.getElementById("canvas");
+
+    const startButton =
+        document.getElementById("startButton");
+
+    const stopButton =
+        document.getElementById("stopButton");
+
+    const status =
+        document.getElementById("status");
+
+    const studentResult =
+        document.getElementById("studentResult");
+
+
+    let stream = null;
+
+    let recognitionInterval = null;
+
+
+    // =====================================================
+    // START CAMERA
+    // =====================================================
+
+    startButton.addEventListener(
+        "click",
+        async function() {
+
+            try {
+
+                stream =
+                    await navigator.mediaDevices.getUserMedia({
+                        video: true,
+                        audio: false
+                    });
+
+                video.srcObject = stream;
+
+                status.innerText =
+                    "Camera started. Looking for face...";
+
+                startRecognition();
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                status.innerText =
+                    "Could not access camera.";
+
+            }
+
+        }
+    );
+
+
+    // =====================================================
+    // STOP CAMERA
+    // =====================================================
+
+    stopButton.addEventListener(
+        "click",
+        function() {
+
+            if (stream) {
+
+                stream.getTracks().forEach(
+                    track => track.stop()
+                );
+
+                stream = null;
+            }
+
+
+            if (recognitionInterval) {
+
+                clearInterval(
+                    recognitionInterval
+                );
+
+                recognitionInterval = null;
+
+            }
+
+
+            video.srcObject = null;
+
+            status.innerText =
+                "Camera stopped.";
+
+        }
+    );
+
+
+    // =====================================================
+    // START FACE RECOGNITION
+    // =====================================================
+
+    function startRecognition() {
+
+        if (recognitionInterval) {
+
+            clearInterval(
+                recognitionInterval
+            );
+
+        }
+
+
+        recognitionInterval =
+            setInterval(
+                recognizeFace,
+                1000
+            );
+
+    }
+
+
+    // =====================================================
+    // CAPTURE FRAME AND SEND TO FLASK
+    // =====================================================
+
+    async function recognizeFace() {
+
+        if (!stream) {
+            return;
+        }
+
+
+        if (video.readyState !== 4) {
+            return;
+        }
+
+
+        canvas.width =
+            video.videoWidth;
+
+        canvas.height =
+            video.videoHeight;
+
+
+        const context =
+            canvas.getContext("2d");
+
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        const imageData =
+            canvas.toDataURL(
+                "image/jpeg",
+                0.8
+            );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/recognize-frame",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            image: imageData
+                        })
+
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            console.log(
+                "Recognition:",
+                result
+            );
+
+
+            // =============================================
+            // FACE RECOGNIZED
+            // =============================================
+
+            if (result.success) {
+
+                status.innerText =
+                    "Face recognized successfully!";
+
+
+                studentResult.style.display =
+                    "block";
+
+
+                studentResult.innerHTML =
+
+                    "✅ <strong>Student Recognized</strong><br><br>" +
+
+                    "Name: " +
+                    result.name +
+                    "<br>" +
+
+                    "Roll No: " +
+                    result.roll_no +
+                    "<br>" +
+
+                    "Confidence: " +
+                    result.confidence;
+
+            }
+
+
+            // =============================================
+            // FACE NOT RECOGNIZED
+            // =============================================
+
+            else {
+
+                status.innerText =
+                    result.message;
+
+                studentResult.style.display =
+                    "none";
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Recognition error:",
+                error
+            );
+
+            status.innerText =
+                "Recognition server error.";
+
+        }
+
+    }
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Smart Attendance</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+</head>
+
+
+<body class="bg-light">
+
+
+<div class="container mt-5">
+
+
+    <!-- ================================================= -->
+    <!-- HEADER -->
+    <!-- ================================================= -->
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        <div>
+
+            <h1 class="fw-bold">
+
+                Smart Attendance Dashboard
+
+            </h1>
+
+            <p class="text-muted">
+
+                Welcome, Admin 👋
+
+            </p>
+
+        </div>
+
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="btn btn-danger">
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+    <hr>
+
+
+
+    <!-- ================================================= -->
+    <!-- STATISTICS -->
+    <!-- ================================================= -->
+
+    <div class="row mt-4">
+
+
+        <!-- TOTAL STUDENTS -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4 text-center">
+
+                <h5>
+
+                    Total Students
+
+                </h5>
+
+                <h2 class="text-primary">
+
+                    {{ total_students }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- PRESENT -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4 text-center">
+
+                <h5>
+
+                    Present Today
+
+                </h5>
+
+                <h2 class="text-success">
+
+                    {{ present_today }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ABSENT -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4 text-center">
+
+                <h5>
+
+                    Absent Today
+
+                </h5>
+
+                <h2 class="text-danger">
+
+                    {{ absent_today }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ATTENDANCE -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow p-4 text-center">
+
+                <h5>
+
+                    Attendance %
+
+                </h5>
+
+                <h2 class="text-warning">
+
+                    {{ attendance_percentage }}%
+
+                </h2>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- MAIN FEATURES -->
+    <!-- ================================================= -->
+
+    <div class="row mt-5 g-4">
+
+
+        <!-- ================================================= -->
+        <!-- STUDENTS -->
+        <!-- ================================================= -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4 h-100">
+
+                <h1>
+
+                    👨‍🎓
+
+                </h1>
+
+
+                <h4>
+
+                    Students
+
+                </h4>
+
+
+                <p class="text-muted">
+
+                    Register and manage students.
+
+                </p>
+
+
+                <a
+                    href="{{ url_for('students') }}"
+                    class="btn btn-success mt-auto">
+
+                    Manage Students
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- ATTENDANCE -->
+        <!-- ================================================= -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4 h-100">
+
+                <h1>
+
+                    📷
+
+                </h1>
+
+
+                <h4>
+
+                    Start Attendance
+
+                </h4>
+
+
+                <p class="text-muted">
+
+                    Use AI face recognition to mark attendance.
+
+                </p>
+
+
+                <a
+                    href="{{ url_for('attendance') }}"
+                    class="btn btn-primary mt-auto">
+
+                    Start Attendance
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- DAILY REPORTS -->
+        <!-- ================================================= -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4 h-100">
+
+                <h1>
+
+                    📊
+
+                </h1>
+
+
+                <h4>
+
+                    Daily Reports
+
+                </h4>
+
+
+                <p class="text-muted">
+
+                    View today's attendance and attendance history.
+
+                </p>
+
+
+                <a
+                    href="{{ url_for('reports') }}"
+                    class="btn btn-dark mt-auto">
+
+                    View Reports
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- MONTHLY REPORTS -->
+        <!-- ================================================= -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4 h-100">
+
+                <h1>
+
+                    📅
+
+                </h1>
+
+
+                <h4>
+
+                    Monthly Reports
+
+                </h4>
+
+
+                <p class="text-muted">
+
+                    View monthly attendance and export reports.
+
+                </p>
+
+
+                <a
+                    href="{{ url_for('monthly_report') }}"
+                    class="btn btn-info text-white mt-auto">
+
+                    Monthly Report
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- QUICK ACTIONS -->
+    <!-- ================================================= -->
+
+    <div class="card shadow mt-5 p-4">
+
+
+        <h4 class="mb-3">
+
+            ⚡ Quick Actions
+
+        </h4>
+
+
+        <div class="d-flex gap-2 flex-wrap">
+
+
+            <a
+                href="{{ url_for('students') }}"
+                class="btn btn-success">
+
+                👨‍🎓 Manage Students
+
+            </a>
+
+
+            <a
+                href="{{ url_for('attendance') }}"
+                class="btn btn-primary">
+
+                📷 Take Attendance
+
+            </a>
+
+
+            <a
+                href="{{ url_for('reports') }}"
+                class="btn btn-dark">
+
+                📊 Daily Reports
+
+            </a>
+
+
+            <a
+                href="{{ url_for('monthly_report') }}"
+                class="btn btn-info text-white">
+
+                📅 Monthly Reports
+
+            </a>
+
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="btn btn-outline-danger">
+
+                🚪 Logout
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>
