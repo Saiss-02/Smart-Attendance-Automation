@@ -65,3 +65,6 @@ B.Tech CSE Student
 ## Project Purpose
 
 This project was developed for academic and educational purposes.
+
+<img width="1536" height="1024" alt="Smart Automated Attendance System Dashboard Panels" src="https://github.com/user-attachments/assets/3e31f979-c89b-4029-8cf6-983bb58b8e4b" />
+
